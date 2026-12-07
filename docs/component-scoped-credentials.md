@@ -98,6 +98,18 @@ scopes as the installer: the vCenter root folder, the datacenter or the
 pre-existing VM folder, the datastore, the compute cluster, the resource pool
 and the storage folder.
 
+The `machineManagement` matrix follows the installer's narrowed
+`componentMachineManagement` matrix, not the legacy combined matrix. It
+includes `VirtualMachine.Config.Rename` because the Machine API sets
+`Annotation` on its clone spec (CAPV does not), and it omits privileges that
+MAO and CAPV do not exercise (`Config.AddExistingDisk`, `Config.DiskLease`,
+`Config.ResetGuestInfo`, `Interact.GuestControl`, `Interact.Reset`).
+`VirtualMachine.Config.Resource` is only needed when CAPV creates a machine
+with PCI devices and is therefore not required by the installer's install-time
+validation. The detector must use the same matrix as the installer release it
+ships with; an older installer that validates the legacy combined matrix will
+require the superset.
+
 When a failure domain has no pre-existing VM folder, the installer creates the
 folder and the storage account's disk privileges (`VirtualMachine.Config.AddExistingDisk`,
 `VirtualMachine.Config.AddRemoveDevice`) are granted on the datacenter with

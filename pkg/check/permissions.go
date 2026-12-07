@@ -186,13 +186,15 @@ var componentPermissions = map[ComponentAccount]map[permissionGroup][]string{
 	},
 	// The machine management account provisions and manages VMs through the
 	// Machine API/CAPV. It mirrors the installer's
-	// machineManagementPermissions(false), which is the legacy combined matrix
-	// (openshift/installer pkg/asset/installconfig/vsphere/permissions.go).
-	// Host.Inventory.EditCluster is added conditionally for HostGroup failure
-	// domains; see vmGroupReconfigurationPrivilege.
+	// componentPermissions[componentMachineManagement]
+	// (openshift/installer pkg/asset/installconfig/vsphere/permissions.go),
+	// which is the narrowed matrix the installer validates, not the legacy
+	// combined matrix. VirtualMachine.Config.Rename is included because the
+	// Machine API sets Annotation on its clone spec, which vSphere documents as
+	// requiring it. Host.Inventory.EditCluster is added conditionally for
+	// HostGroup failure domains; see vmGroupReconfigurationPrivilege.
 	AccountMachineManagement: {
 		permissionVcenter: {
-			"Cns.Searchable",
 			"InventoryService.Tagging.AttachTag",
 			"InventoryService.Tagging.CreateCategory",
 			"InventoryService.Tagging.CreateTag",
@@ -206,87 +208,61 @@ var componentPermissions = map[ComponentAccount]map[permissionGroup][]string{
 		},
 		permissionCluster: {
 			"Resource.AssignVMToPool",
-			"VApp.AssignResourcePool",
-			"VApp.Import",
-			"VirtualMachine.Config.AddNewDisk",
 		},
 		permissionPortgroup: {
 			"Network.Assign",
 		},
 		permissionFolder: {
-			"Resource.AssignVMToPool",
-			"VApp.Import",
-			"VirtualMachine.Config.AddExistingDisk",
 			"VirtualMachine.Config.AddNewDisk",
 			"VirtualMachine.Config.AddRemoveDevice",
 			"VirtualMachine.Config.AdvancedConfig",
 			"VirtualMachine.Config.Annotation",
 			"VirtualMachine.Config.CPUCount",
 			"VirtualMachine.Config.DiskExtend",
-			"VirtualMachine.Config.DiskLease",
 			"VirtualMachine.Config.EditDevice",
 			"VirtualMachine.Config.Memory",
 			"VirtualMachine.Config.RemoveDisk",
+			// The Machine API sets Annotation on its clone spec, which
+			// vSphere documents as requiring Config.Rename.
 			"VirtualMachine.Config.Rename",
-			"VirtualMachine.Config.ResetGuestInfo",
-			"VirtualMachine.Config.Resource",
 			"VirtualMachine.Config.Settings",
-			"VirtualMachine.Config.UpgradeVirtualHardware",
-			"VirtualMachine.Interact.GuestControl",
 			"VirtualMachine.Interact.PowerOff",
 			"VirtualMachine.Interact.PowerOn",
-			"VirtualMachine.Interact.Reset",
-			"VirtualMachine.Inventory.Create",
 			"VirtualMachine.Inventory.CreateFromExisting",
 			"VirtualMachine.Inventory.Delete",
 			"VirtualMachine.Provisioning.Clone",
-			"VirtualMachine.Provisioning.MarkAsTemplate",
 			"VirtualMachine.Provisioning.DeployTemplate",
-			"InventoryService.Tagging.ObjectAttachable",
 		},
+		// The data center role is applied with propagation so the folder the
+		// installer creates inherits it. It must therefore contain the same VM
+		// privileges as the folder role, or clone and lifecycle operations
+		// fail on the new folder.
 		permissionDatacenter: {
 			"Resource.AssignVMToPool",
-			"VApp.Import",
-			"VirtualMachine.Config.AddExistingDisk",
 			"VirtualMachine.Config.AddNewDisk",
 			"VirtualMachine.Config.AddRemoveDevice",
 			"VirtualMachine.Config.AdvancedConfig",
 			"VirtualMachine.Config.Annotation",
 			"VirtualMachine.Config.CPUCount",
 			"VirtualMachine.Config.DiskExtend",
-			"VirtualMachine.Config.DiskLease",
 			"VirtualMachine.Config.EditDevice",
 			"VirtualMachine.Config.Memory",
 			"VirtualMachine.Config.RemoveDisk",
 			"VirtualMachine.Config.Rename",
-			"VirtualMachine.Config.ResetGuestInfo",
-			"VirtualMachine.Config.Resource",
 			"VirtualMachine.Config.Settings",
-			"VirtualMachine.Config.UpgradeVirtualHardware",
-			"VirtualMachine.Interact.GuestControl",
 			"VirtualMachine.Interact.PowerOff",
 			"VirtualMachine.Interact.PowerOn",
-			"VirtualMachine.Interact.Reset",
-			"VirtualMachine.Inventory.Create",
 			"VirtualMachine.Inventory.CreateFromExisting",
 			"VirtualMachine.Inventory.Delete",
 			"VirtualMachine.Provisioning.Clone",
 			"VirtualMachine.Provisioning.DeployTemplate",
-			"VirtualMachine.Provisioning.MarkAsTemplate",
-			"Folder.Create",
-			"Folder.Delete",
-			"InventoryService.Tagging.ObjectAttachable",
 		},
 		permissionDatastore: {
 			"Datastore.AllocateSpace",
 			"Datastore.Browse",
-			"Datastore.FileManagement",
-			"InventoryService.Tagging.ObjectAttachable",
 		},
 		permissionResourcePool: {
 			"Resource.AssignVMToPool",
-			"VApp.AssignResourcePool",
-			"VApp.Import",
 			"VirtualMachine.Config.AddNewDisk",
 		},
 	},

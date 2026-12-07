@@ -429,7 +429,7 @@ func TestComponentScopedPermissionValidate(t *testing.T) {
 		{
 			name:           "machine management account missing VM placement",
 			machineMissing: &permissionCluster,
-			expectErr:      "machineManagement account .* on vCenter dc0: missing privileges for compute cluster /DC0/host/DC0_C0: VirtualMachine.Config.AddNewDisk",
+			expectErr:      "machineManagement account .* on vCenter dc0: missing privileges for compute cluster /DC0/host/DC0_C0: Resource.AssignVMToPool",
 		},
 		{
 			name:           "storage account missing datastore privileges",
@@ -501,7 +501,7 @@ func TestComponentScopedNodePermissions(t *testing.T) {
 			name:     "default resource pool, missing compute cluster privilege",
 			override: &permissionCluster,
 			// The cluster group ends with VirtualMachine.Config.AddNewDisk.
-			expectErr: "machineManagement account .* on vCenter dc0: missing privileges for compute cluster .*: VirtualMachine.Config.AddNewDisk",
+			expectErr: "machineManagement account .* on vCenter dc0: missing privileges for compute cluster .*: Resource.AssignVMToPool",
 		},
 		{
 			name:               "custom resource pool, valid",
